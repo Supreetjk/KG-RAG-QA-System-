@@ -1,5 +1,5 @@
 // API Base URL
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = '/api';
 
 // DOM Elements
 const buildBtn = document.getElementById('build-btn');
