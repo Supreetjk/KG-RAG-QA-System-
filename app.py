@@ -457,4 +457,7 @@ if __name__ == '__main__':
     print("Open http://localhost:5000 in your browser")
     
     # Run Flask app
-    app.run(debug=True, port=5000, host='0.0.0.0')
+    # Free hosts (Render, Railway, HF Spaces, etc.) assign the port via $PORT
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(debug=debug, port=port, host='0.0.0.0')
