@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KG-RAG-QA System</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 KG-RAG Question Answering System</h1>
+            <p class="subtitle">Knowledge Graph + Vector Search + LLM</p>
+        </header>
+
+        <main>
+            <!-- Status Section -->
+            <section class="status-section">
+                <h2>System Status</h2>
+                <div class="status-info">
+                    <div class="status-item">
+                        <span class="status-label">Knowledge Graph:</span>
+                        <span id="kg-status" class="status-value">Not loaded</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Entities:</span>
+                        <span id="entities-count">0</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Relations:</span>
+                        <span id="relations-count">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <h2>Step 1a: Upload or Add Documents</h2>
+                <p class="description">Add new documents to the system by uploading files or pasting text content.</p>
+
+                <div class="upload-tabs">
+                    <button class="tab-btn active" data-tab="upload-file">Upload Files</button>
+                    <button class="tab-btn" data-tab="paste-text">Paste Text</button>
+                </div>
+
+                <!-- File Upload Tab -->
+                <div id="upload-file" class="tab-content active">
+                    <div class="upload-area" id="drop-zone">
+                        <p>📁 Drag and drop documents here or click to select</p>
+                        <p class="upload-formats">Supported: .txt, .pdf, .docx, .doc, .md, .odt</p>
+                        <input type="file" id="file-input" multiple accept=".txt,.pdf,.docx,.doc,.md,.odt" hidden>
+                    </div>
+                    <div id="upload-progress" class="upload-progress hidden">
+                        <p id="upload-status">Uploading...</p>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                    </div>
+                    <div id="upload-result" class="upload-result hidden"></div>
+                </div>
+
+                <!-- Paste Text Tab -->
+                <div id="paste-text" class="tab-content hidden">
+                    <textarea 
+                        id="paste-area" 
+                        class="paste-area" 
+                        placeholder="Paste your text content here... The system will save it as a document."
+                        rows="8"
+                    ></textarea>
+                    <input 
+                        type="text" 
+                        id="doc-name" 
+                        class="doc-name-input" 
+                        placeholder="Document name (e.g., my_document.txt)"
+                        value="pasted_content.txt"
+                    >
+                    <button id="paste-btn" class="btn btn-primary">Add Document</button>
+                    <div id="paste-status" class="status-message hidden"></div>
+                </div>
+            </section>
+
+            <!-- Build KG Section -->
+            <section class="build-section">
+                <h2>Step 1b: Build Knowledge Graph</h2>
+                <p class="description">Process documents from <code>data/sample_docs/</code> and build the knowledge graph.</p>
+                
+                <div class="available-docs">
+                    <h3>Available Documents:</h3>
+                    <div id="docs-list" class="docs-list">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+
+                <button id="build-btn" class="btn btn-primary">Build Knowledge Graph</button>
+                <div id="build-status" class="status-message hidden"></div>
+            </section>
+
+            <!-- Q&A Section -->
+            <section class="qa-section">
+                <h2>Step 2: Ask Questions</h2>
+                <p class="description">Ask questions about your documents using hybrid retrieval (vector search + knowledge graph).</p>
+
+                <div class="qa-form">
+                    <textarea 
+                        id="question-input" 
+                        class="question-input" 
+                        placeholder="Ask your question here... e.g., 'How are Acme Corp and Globex related?'"
+                        rows="3"
+                    ></textarea>
+
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" id="use-llm-checkbox" checked>
+                            Use Claude API for answer generation (requires ANTHROPIC_API_KEY)
+                        </label>
+                    </div>
+
+                    <button id="ask-btn" class="btn btn-primary">Ask Question</button>
+                </div>
+
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Processing your question...</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <h2>Results</h2>
+                
+                <div id="results-container" class="results-container hidden">
+                    <div class="result-card">
+                        <h3>Retrieval Summary</h3>
+                        <div class="result-info">
+                            <div class="info-row">
+                                <span class="label">Matched Entities:</span>
+                                <span id="result-entities" class="value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Graph Triples:</span>
+                                <span id="result-triples" class="value">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Retrieved Chunks:</span>
+                                <span id="result-chunks" class="value">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Answer Section -->
+                    <div id="answer-section" class="result-card hidden">
+                        <h3>Answer</h3>
+                        <div id="answer-content" class="answer-content"></div>
+                    </div>
+
+                    <!-- Context Section -->
+                    <div class="result-card">
+                        <h3>Retrieved Context</h3>
+                        <div id="context-content" class="context-content"></div>
+                    </div>
+                </div>
+
+                <div id="error-container" class="error-container hidden">
+                    <h3>Error</h3>
+                    <p id="error-message"></p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>KG-RAG-QA System • Built with Flask, NetworkX, and Claude API</p>
+        </footer>
+    </div>
+
+    <script src="static/app.js"></script>
+</body>
+</html>

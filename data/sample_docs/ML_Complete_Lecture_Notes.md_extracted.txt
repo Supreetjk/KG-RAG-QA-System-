@@ -1,0 +1,1100 @@
+Machine Learning — Complete Lecture Notes
+Prepared for students — covers supervised & unsupervised algorithms, model evaluation,
+and core ML concepts, each with deﬁnition, syntax, use-cases, dataset examples, and real-
+world applications.
+Table of Contents
+1. Linear Regression
+2. Logistic Regression
+3. K-Nearest Neighbors (KNN)
+4. Decision Tree
+5. Random Forest
+6. Support Vector Machine (SVM)
+7. Naive Bayes
+8. K-Means Clustering
+9. DBSCAN
+10. Principal Component Analysis (PCA)
+11. Gradient Boosting
+12. XGBoost
+13. Train/Test Split
+14. Cross-Validation
+15. Confusion Matrix
+16. Accuracy, Precision, Recall, F1-Score
+17. MAE, MSE, RMSE, R²
+18. Overﬁtting vs Underﬁtting
+19. Bias vs Variance
+20. Regularization
+21. Feature Engineering
+22. Feature Selection
+23. Hyperparameter Tuning
+24. Imbalanced Dataset / SMOTE
+25. Data Leakage
+1. Linear Regression
+Deﬁnition / Introduction Linear Regression is a supervised learning algorithm used for
+predicting continuous numeric values. It models the relationship between a dependent
+variable (target) y and one or more independent variables (features) X by ﬁtting a straight
+line (or hyperplane):
+Syntax (Python – scikit-learn)
+Why / When to use
+Use when the target variable is continuous (price, salary, temperature).
+Use when the relationship between features and target is roughly linear.
+Preferred as a baseline model before trying complex algorithms because it's fast and
+interpretable.
+Example with Dataset Dataset: Boston/California Housing — predict house price using
+area (sq.ft), number of rooms, location score.
+Real-World Use & Why Speciﬁcally
+Real estate price prediction — price increases roughly linearly with area/rooms.
+Sales forecasting — predicting revenue based on ad spend.
+Salary prediction based on years of experience. Linear regression is chosen here
+because the underlying business relationship is approximately linear and
+stakeholders need interpretable coefficients (e.g., "each extra sq.ft adds ₹ 500").
+Algorithm Explained (with dataset walkthrough)
+1. Collect dataset: experience (years) vs salary.
+2. Model assumes salary = b0 + b1*experience.y = b0 + b1*x1 + b2*x2 + ... + bn*xn + error
+python
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+model.fit(X_train, y_train) # training
+y_pred = model.predict(X_test) # prediction
+print(model.coef_, model.intercept_)# slope & intercept
+python
+import pandas as pd
+from sklearn.model_selection import train_test_split
+data = pd.read_csv("housing.csv")
+X = data[['area','rooms','location_score']]
+y = data['price']
+X_train, X_test, y_train, y_test = train_test_split(X, y,test_size=0.2,random
+model = LinearRegression().fit(X_train, y_train)
+3. Uses Ordinary Least Squares (OLS) to minimize the Sum of Squared Errors between
+actual and predicted salary: Cost = Σ(y_actual - y_predicted)²
+4. Gradient Descent (or closed-form normal equation) ﬁnds b0, b1 that minimize this
+cost.
+5. Once trained, predict salary for new experience values by plugging into the line
+equation.
+6. Evaluate using R², MAE, RMSE (see topic 17).
+2. Logistic Regression
+Deﬁnition / Introduction Despite the name, Logistic Regression is a classiﬁcation
+algorithm (not regression). It predicts the probability that an instance belongs to a class
+(usually binary: 0/1) using the sigmoid function:
+Syntax
+Why / When to use
+Use when the target is categorical (Yes/No, Spam/Not Spam, 0/1).
+Works best when classes are linearly separable.
+Chosen for problems needing probability estimates, not just hard labels.
+Example with Dataset Dataset: Titanic Survival Dataset — predict survival (0/1) using
+age, fare, class, sex.
+Real-World Use & Why Speciﬁcally
+Medical diagnosis: predicting disease presence (yes/no) — needs probability output
+for risk scoring.p = 1 / (1 + e^-(b0 + b1x1 + ... + bnxn))
+python
+from sklearn.linear_model import LogisticRegression
+model = LogisticRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+y_prob = model.predict_proba(X_test)# probability scores
+python
+X = titanic[['age','fare','pclass','sex_encoded']]
+y = titanic['survived']
+model = LogisticRegression(max_iter=1000).fit(X_train, y_train)
+Email spam detection — binary classiﬁcation, fast and interpretable.
+Credit approval (loan default prediction) — banks need probability of default, not
+just yes/no, for risk-based decisions. Logistic regression is chosen for its speed,
+interpretability of coefficients (odds ratios), and probabilistic output.
+Algorithm Explained
+1. Take dataset of loan applicants with income, credit_score, default (0/1).
+2. Compute weighted sum z = b0 + b1*income + b2*credit_score.
+3. Pass z through the sigmoid function to squash it into range [0,1] → probability.
+4. Use log-loss (cross-entropy) as cost function, minimized via gradient descent.
+5. Apply a threshold (commonly 0.5) to classify: probability ≥ 0.5 → class 1, else class 0.
+6. Evaluate with confusion matrix, precision/recall (important since default detection is
+often imbalanced).
+3. K-Nearest Neighbors (KNN)
+Deﬁnition / Introduction KNN is a non-parametric, instance-based (lazy learning)
+algorithm used for both classiﬁcation and regression. It classiﬁes a new point based on the
+majority class among its K closest neighbors in feature space (using distance metrics like
+Euclidean).
+Syntax
+Why / When to use
+Use for small-to-medium datasets where decision boundaries are irregular/non-
+linear.
+No training phase — good when data changes frequently.
+Not ideal for high-dimensional or very large datasets (slow prediction, curse of
+dimensionality).
+Example with Dataset Dataset: Iris Flower Dataset — classify species using sepal length,
+sepal width, petal length, petal width.python
+from sklearn.neighbors import KNeighborsClassifier
+model = KNeighborsClassifier(n_neighbors=5,metric='euclidean')
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+python
+Real-World Use & Why Speciﬁcally
+Recommendation systems (ﬁnd users/items similar to current one).
+Handwriting/digit recognition.
+Medical diagnosis based on similarity to past patient records. KNN is chosen when
+similarity-based reasoning matches the problem naturally ("patients like this one
+had disease X").
+Algorithm Explained
+1. Store entire training dataset (no explicit training step — "lazy learner").
+2. For a new point, compute distance (Euclidean/Manhattan) to all training points.
+3. Select the K nearest points.
+4. For classiﬁcation → majority vote among neighbors' labels. For regression → average of
+neighbors' values.
+5. Example: To classify a new iris ﬂower with given petal/sepal measurements, ﬁnd its 3
+nearest ﬂowers in the training set; if 2 are "Setosa" and 1 is "Versicolor", predict
+"Setosa".
+6. Choice of K is critical: small K → overﬁtting/noisy; large K →
+underﬁtting/oversmoothing. Choose K via cross-validation.
+4. Decision Tree
+Deﬁnition / Introduction A Decision Tree is a tree-structured model that splits data into
+branches based on feature values, making decisions through a series of if-else questions,
+until reaching a leaf node (ﬁnal prediction).
+Syntax
+Why / When to use
+Use when you need a highly interpretable, rule-based model.
+Handles both numerical and categorical data, and non-linear relationships.from sklearn.datasets import load_iris
+iris = load_iris()
+X, y = iris.data, iris.target
+model = KNeighborsClassifier(n_neighbors=3).fit(X_train, y_train)
+python
+from sklearn.tree import DecisionTreeClassifier
+model = DecisionTreeClassifier(criterion='gini',max_depth=5)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+Good when stakeholders need to see "why" a decision was made (visualize the tree).
+Example with Dataset Dataset: Play Tennis Dataset — predict whether to Play Tennis 
+(Yes/No) based on Outlook, Temperature, Humidity, Wind.
+Real-World Use & Why Speciﬁcally
+Loan approval systems — rules like "if income > X and credit_score > Y → approve"
+are naturally tree-like and auditable.
+Customer churn prediction.
+Medical decision support — doctors prefer transparent, rule-based reasoning over
+black-box models. Chosen for its transparency/explainability, which matters heavily
+in regulated industries (ﬁnance, healthcare).
+Algorithm Explained
+1. Start with entire dataset at the root node.
+2. At each node, evaluate all features/splits and choose the one that gives the best split
+using a purity measure:
+Gini Impurity: 1 - Σ(pi)²
+Entropy / Information Gain: -Σ pi*log2(pi)
+3. Split data into child nodes based on the chosen feature (e.g., Outlook = 
+Sunny/Rain/Overcast).
+4. Repeat recursively for each child node until stopping criteria (max depth, min
+samples, pure leaf).
+5. For "Play Tennis" data: root split might be on Outlook; if Overcast → always "Yes"; if
+Sunny → further split on Humidity.
+6. Prediction: pass new data through the tree's if-else rules to reach a leaf → output the
+majority class at that leaf.
+7. Prone to overﬁtting — controlled via max_depth, min_samples_split, or pruning.
+5. Random Forest
+Deﬁnition / Introduction Random Forest is an ensemble learning method that builds
+many decision trees on random subsets of data/features and combines their predictions
+(majority vote for classiﬁcation, average for regression) — "wisdom of the crowd."
+Syntaxpython
+X = weather[['outlook','temp','humidity','wind']]
+y = weather['play']
+model = DecisionTreeClassifier().fit(X_train, y_train)
+Why / When to use
+Use when a single decision tree overﬁts and you need better generalization.
+Handles large datasets with high dimensionality well.
+Gives feature importance ranking — useful for interpretability at a macro level.
+Example with Dataset Dataset: Customer Churn Dataset — predict churn (Yes/No) using
+tenure, monthly_charges, contract_type, support_calls.
+Real-World Use & Why Speciﬁcally
+Fraud detection in banking — complex, non-linear patterns; robust to noise/outliers.
+Credit scoring.
+E-commerce recommendation/churn prediction — high accuracy needed with
+many mixed-type features. Random Forest is chosen over a single tree because it
+reduces variance/overﬁtting through averaging while retaining decent
+interpretability via feature importances.
+Algorithm Explained
+1. From the training dataset, create N bootstrap samples (random sampling with
+replacement) — this is Bagging.
+2. For each sample, grow a decision tree, but at each split only consider a random subset
+of features (adds diversity).
+3. Grow trees deep (usually without heavy pruning) — individual trees may overﬁt, but
+they overﬁt differently.
+4. For prediction: each tree "votes"; ﬁnal class = majority vote (classiﬁcation) or average
+(regression).
+5. Example: In churn prediction, tree #1 might rely heavily on contract_type, tree #2 on
+support_calls — combining them balances out individual biases.python
+from sklearn.ensemble import RandomForestClassifier
+model = RandomForestClassifier(n_estimators=100,max_depth=10,random_state=42)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print(model.feature_importances_)
+python
+X = churn_df[['tenure','monthly_charges','contract_type','support_calls']]
+y = churn_df['churn']
+model = RandomForestClassifier(n_estimators=200).fit(X_train, y_train)
+6. Feature importance is computed by measuring how much each feature reduces
+impurity (Gini) across all trees on average.
+6. Support Vector Machine (SVM)
+Deﬁnition / Introduction SVM is a supervised algorithm that ﬁnds the optimal
+hyperplane that best separates classes by maximizing the margin between the closest
+points of each class (support vectors). Can be extended to non-linear boundaries using the
+kernel trick.
+Syntax
+Why / When to use
+Use for high-dimensional data (e.g., text classiﬁcation with thousands of features).
+Effective when there is a clear margin of separation between classes.
+Good for small-to-medium datasets; not ideal for very large datasets (slow training).
+Example with Dataset Dataset: Breast Cancer Wisconsin Dataset — classify tumor as
+Malignant/Benign using cell nucleus features (radius, texture, smoothness).
+Real-World Use & Why Speciﬁcally
+Cancer/tumor classiﬁcation from imaging features — high-dimensional, needs
+precise boundary.
+Text/document classiﬁcation (spam ﬁltering, sentiment analysis) — thousands of
+word-features, SVM handles high dimensionality well.
+Face detection. SVM is chosen when maximizing separation margin improves
+generalization on complex, high-dimensional but limited-sample data.
+Algorithm Explained
+1. Plot data points in feature space (e.g., 2 features → 2D plane).python
+from sklearn.svm import SVC
+model = SVC(kernel='rbf',C=1.0,gamma='scale')
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+python
+from sklearn.datasets import load_breast_cancer
+data = load_breast_cancer()
+X, y = data.data, data.target
+model = SVC(kernel='linear').fit(X_train, y_train)
+2. Find the hyperplane that separates classes such that the margin (distance to nearest
+points of each class, called support vectors) is maximized.
+3. For non-linearly separable data (e.g., cancer cell measurements overlapping), use a
+kernel function (RBF, polynomial) to project data into higher dimensions where a
+linear separator exists.
+4. Optimization solves: maximize margin 2/||w|| subject to correctly classifying all
+points (with slack variable C allowing some misclassiﬁcation for soft margin).
+5. New tumor sample is classiﬁed based on which side of the hyperplane it falls on.
+6. C controls trade-off between margin width and misclassiﬁcation; gamma controls
+inﬂuence radius of each point in RBF kernel.
+7. Naive Bayes
+Deﬁnition / Introduction Naive Bayes is a probabilistic classiﬁer based on Bayes'
+Theorem, assuming features are conditionally independent given the class (a "naive"
+assumption that rarely holds perfectly but works well in practice).
+Syntax
+Why / When to use
+Use for text classiﬁcation (spam detection, sentiment analysis) — works extremely
+well with word-count/TF-IDF features.
+Use when you need a fast, simple baseline with limited training data.
+Assumes feature independence — best when this is roughly true (e.g., word
+occurrence).
+Example with Dataset Dataset: SMS Spam Collection Dataset — classify SMS as Spam/Ham
+based on word frequencies (Bag-of-Words / TF-IDF).P(class|features) = P(features|class) * P(class) / P(features)
+python
+from sklearn.naive_bayes import MultinomialNB, GaussianNB
+model = MultinomialNB() # for text/count data
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+python
+Real-World Use & Why Speciﬁcally
+Email/SMS spam ﬁltering — Gmail's early spam ﬁlters used Naive Bayes; extremely
+fast even with huge vocabularies.
+Sentiment analysis on reviews/tweets.
+Document/news categorization. Chosen speciﬁcally because text data (word counts)
+roughly satisﬁes the independence assumption, and it trains/predicts extremely fast
+even on huge feature spaces (vocabulary size).
+Algorithm Explained
+1. For each class (Spam / Ham), calculate prior probabilityP(class) = fraction of
+training messages in that class.
+2. For each word in vocabulary, calculate likelihoodP(word|class) = frequency of that
+word in messages of that class.
+3. For a new message, compute P(class|message) ∝  P(class) * Π P(word_i|class) for
+each word in the message (this multiplication assumes independence — the "naive"
+part).
+4. Compare P(Spam|message) vs P(Ham|message); predict the class with higher
+probability.
+5. Example: message contains "FREE", "WIN", "CASH" → high P(word|Spam) for each →
+overall probability strongly favors Spam.
+6. Laplace smoothing is used to handle words unseen in training (avoids zero
+probability).
+8. K-Means Clustering
+Deﬁnition / Introduction K-Means is an unsupervised learning algorithm that partitions
+data into K clusters, where each point belongs to the cluster with the nearest centroid
+(mean of points in the cluster). No labeled data required.
+Syntaxfrom sklearn.feature_extraction.text import CountVectorizer
+vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(sms_df['message'])
+y = sms_df['label']
+model = MultinomialNB().fit(X_train, y_train)
+python
+Why / When to use
+Use when data is unlabeled and you want to discover natural groupings/segments.
+Use when clusters are expected to be roughly spherical and similar-sized.
+Requires specifying K (number of clusters) in advance (use Elbow Method to choose
+K).
+Example with Dataset Dataset: Mall Customer Segmentation Dataset — group customers
+by annual_income and spending_score.
+Real-World Use & Why Speciﬁcally
+Customer segmentation in marketing — group customers into "high income–low
+spend", "low income–high spend" etc. for targeted campaigns.
+Image compression (grouping similar pixel colors).
+Document clustering for topic discovery. K-Means is chosen for its speed and
+simplicity when segments are expected to be compact and roughly equal in
+size/density.
+Algorithm Explained
+1. Choose number of clusters K (e.g., K=5 for customer segments).
+2. Randomly initialize K centroids.
+3. Assignment step: assign each customer point to the nearest centroid (Euclidean
+distance).
+4. Update step: recompute each centroid as the mean of all points assigned to it.
+5. Repeat assignment + update until centroids stop moving (convergence).
+6. Example: after convergence, Cluster 1 might represent "high income, high spending"
+customers — ideal for premium product marketing; Cluster 3 might be "low income,
+low spending" — targeted for discount offers.
+7. Choose optimal K using the Elbow Method (plot inertia/WCSS vs K, pick the "elbow"
+point) or Silhouette Score.from sklearn.cluster import KMeans
+model = KMeans(n_clusters=3,random_state=42,n_init=10)
+model.fit(X)
+labels = model.labels_
+centroids = model.cluster_centers_
+python
+X = customers[['annual_income','spending_score']]
+model = KMeans(n_clusters=5).fit(X)
+customers['cluster'] = model.labels_
+9. DBSCAN
+Deﬁnition / Introduction DBSCAN (Density-Based Spatial Clustering of Applications with
+Noise) is an unsupervised, density-based clustering algorithm that groups points that are
+closely packed together and marks points in low-density regions as outliers/noise. Unlike
+K-Means, it doesn't require specifying the number of clusters and can ﬁnd arbitrarily
+shaped clusters.
+Syntax
+Why / When to use
+Use when clusters have irregular/non-spherical shapes (K-Means would fail here).
+Use when you need automatic outlier/noise detection.
+Use when the number of clusters is unknown in advance.
+Example with Dataset Dataset: Geo-location Dataset — cluster GPS coordinates of
+delivery drop-off points to ﬁnd dense delivery zones and ﬂag outlier/isolated deliveries.
+Real-World Use & Why Speciﬁcally
+Anomaly/fraud detection — transactions that don't belong to any dense cluster are
+ﬂagged as suspicious.
+Geospatial analysis — identifying dense urban zones vs isolated rural delivery points.
+Network intrusion detection — unusual traffic patterns appear as noise points.
+DBSCAN is chosen speciﬁcally because it naturally separates outliers from valid
+clusters and does not assume spherical clusters, unlike K-Means.
+Algorithm Explained
+1. Deﬁne two parameters: eps (neighborhood radius) and min_samples (minimum
+points to form a dense region).
+2. For each point, count neighbors within eps radius.python
+from sklearn.cluster import DBSCAN
+model = DBSCAN(eps=0.5,min_samples=5)
+labels = model.fit_predict(X)# -1 indicates noise/outlier
+python
+X = deliveries[['latitude','longitude']]
+model = DBSCAN(eps=0.01,min_samples=10).fit(X)
+deliveries['zone'] = model.labels_   # -1 = outlier delivery
+3. If a point has ≥ min_samples neighbors, it's a core point; points reachable from core
+points become part of the same cluster.
+4. Points with fewer neighbors that are still near a core point are border points.
+5. Points with no nearby core points are noise/outliers (labeled -1).
+6. Example: dense clusters of delivery addresses in a city form clusters; a single delivery
+in a remote village (far from any dense cluster) is ﬂagged as noise/outlier — useful for
+logistics planning (e.g., extra delivery charges).
+10. Principal Component Analysis (PCA)
+Deﬁnition / Introduction PCA is an unsupervised dimensionality reduction technique
+that transforms a high-dimensional dataset into a smaller set of uncorrelated variables
+(principal components) that capture the maximum variance in the data, while minimizing
+information loss.
+Syntax
+Why / When to use
+Use when dataset has many correlated features (curse of dimensionality).
+Use for visualization of high-dimensional data in 2D/3D.
+Use to speed up training and reduce overﬁtting by removing redundant
+features/noise.
+Example with Dataset Dataset: MNIST Handwritten Digits Dataset (784 pixel features per
+image) — reduce to fewer components while retaining most variance, before feeding into a
+classiﬁer.
+Real-World Use & Why Speciﬁcallypython
+from sklearn.decomposition import PCA
+pca = PCA(n_components=2)
+X_reduced = pca.fit_transform(X)
+print(pca.explained_variance_ratio_)
+python
+from sklearn.datasets import load_digits
+digits = load_digits()
+pca = PCA(n_components=30)
+X_reduced = pca.fit_transform(digits.data)# from 64 dims to 30 dims
+Image compression & facial recognition (Eigenfaces) — reduces thousands of pixel
+features to a manageable few.
+Genomics — reducing thousands of gene-expression features for analysis.
+Finance — reducing correlated market indicators into principal risk factors. PCA is
+chosen when features are highly correlated/redundant, and the goal is to reduce
+compute cost and noise while preserving the core signal (variance).
+Algorithm Explained
+1. Standardize the data (mean = 0, variance = 1) — important since PCA is variance-
+sensitive.
+2. Compute the covariance matrix of the features.
+3. Compute eigenvectors and eigenvalues of the covariance matrix — eigenvectors
+represent directions (principal components), eigenvalues represent the amount of
+variance captured along each direction.
+4. Sort eigenvectors by eigenvalues (descending) and select the top k components that
+capture the most variance (e.g., 95%).
+5. Project original data onto these top k components → reduced dataset.
+6. Example: 784-pixel MNIST images can often be represented with ~30-50 principal
+components while retaining ~90%+ of the variance, drastically speeding up
+downstream classiﬁer training with minimal accuracy loss.
+11. Gradient Boosting
+Deﬁnition / Introduction Gradient Boosting is an ensemble technique that builds models
+sequentially, where each new (weak) model — typically a shallow decision tree — is
+trained to correct the errors (residuals) of the combined previous models, using gradient
+descent on a loss function.
+Syntax
+Why / When to use
+Use when you need high predictive accuracy and can afford longer training time.
+Works very well on structured/tabular data with mixed feature types.
+Preferred over Random Forest when marginal accuracy gains matter (e.g.,
+competitions, high-stakes predictions).python
+from sklearn.ensemble import GradientBoostingClassifier
+model = GradientBoostingClassifier(n_estimators=100,learning_rate=0.1,max_dep
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+Example with Dataset Dataset: House Prices – Advanced Regression dataset — predict sale
+price using many mixed features (area, quality ratings, year built, neighborhood).
+Real-World Use & Why Speciﬁcally
+Search ranking (e.g., web search / ad ranking systems) — needs highly precise
+ranking, small accuracy gains matter.
+Credit risk modeling in ﬁnance.
+Demand forecasting in retail/supply chain. Chosen because it typically outperforms
+bagging methods (Random Forest) on structured data by directly optimizing the loss
+function through boosting, at the cost of more careful tuning (risk of overﬁtting).
+Algorithm Explained
+1. Start with an initial weak model (often just the mean of y for regression).
+2. Compute residual errors (actual - predicted) for each training example.
+3. Train a new shallow decision tree to predict these residuals (i.e., what the previous
+model got wrong).
+4. Add this new tree's predictions to the ensemble, scaled by a learning rate (shrinkage)
+to avoid overﬁtting: prediction = prediction + learning_rate * 
+new_tree_prediction.
+5. Repeat steps 2-4 for n_estimators rounds — each tree focuses on correcting
+remaining errors.
+6. Example: In house price prediction, Tree 1 might predict roughly using area; residual
+errors (e.g., underpriced luxury homes) get fed to Tree 2, which learns to add a
+correction based on quality_rating; and so on — cumulatively improving accuracy.
+7. Final prediction = sum of all trees' weighted outputs.
+12. XGBoost
+Deﬁnition / Introduction XGBoost (Extreme Gradient Boosting) is an optimized,
+regularized, and highly efficient implementation of gradient boosting, widely used for its
+speed, built-in regularization (to prevent overﬁtting), and handling of missing values.
+Syntaxpython
+from sklearn.ensemble import GradientBoostingRegressor
+model = GradientBoostingRegressor(n_estimators=200,learning_rate=0.05).fit(X_t
+python
+Why / When to use
+Use for large, structured/tabular datasets where top-tier accuracy is required.
+Preferred in Kaggle competitions and industry for its speed (parallelized tree
+construction) and built-in L1/L2 regularization.
+Handles missing values automatically and supports early stopping.
+Example with Dataset Dataset: Credit Card Fraud Detection Dataset — highly imbalanced
+dataset (fraud vs non-fraud transactions) with anonymized numeric features (PCA-
+transformed).
+Real-World Use & Why Speciﬁcally
+Fraud detection systems in banking/ﬁntech (Kaggle-winning approach) — handles
+imbalance and gives excellent AUC scores.
+Click-through-rate (CTR) prediction in ad-tech.
+Insurance risk/claim prediction. XGBoost is chosen over vanilla Gradient Boosting
+for its speed at scale, regularization to control overﬁtting, and native handling of
+imbalanced/missing data — critical in production fraud/risk systems.
+Algorithm Explained
+1. Same core idea as Gradient Boosting: sequentially add trees that correct residual
+errors.
+2. Key enhancements:
+Regularization term added to the loss function to penalize complex trees
+(controls overﬁtting): Obj = Loss + Ω(tree complexity).
+Second-order gradients (Newton boosting) — uses both gradient and Hessian
+of the loss for faster, more accurate convergence.
+Column and row subsampling (like Random Forest) adds randomness to
+reduce overﬁtting.import xgboost as xgb
+model = xgb.XGBClassifier(n_estimators=200,learning_rate=0.1,max_depth=6,
+reg_lambda=1,reg_alpha=0)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+python
+model = xgb.XGBClassifier(scale_pos_weight=99,eval_metric='auc')# handles im
+model.fit(X_train, y_train,eval_set=[(X_test, y_test)],early_stopping_rounds=
+Parallelized split-ﬁnding using pre-sorted/histogram-based methods → much
+faster training.
+3. For fraud detection: scale_pos_weight parameter up-weights the rare fraud class so
+the model doesn't ignore it.
+4. Trees are added iteratively with early stopping once validation performance stops
+improving, preventing overﬁtting.
+5. Final prediction = weighted sum of all trees' outputs, passed through sigmoid (for
+classiﬁcation) to get fraud probability.
+13. Train/Test Split
+Deﬁnition / Introduction Train/Test Split is the practice of dividing a dataset into a
+training set (used to ﬁt the model) and a test set (used to evaluate performance on unseen
+data), ensuring an honest estimate of how the model will perform in production.
+Syntax
+Why / When to use
+Always used before training any supervised model to avoid evaluating on data the
+model has already seen.
+stratify=y is used when classes are imbalanced, to preserve class ratio in both splits.
+Typical splits: 70/30, 80/20, or 90/10 depending on dataset size.
+Example with Dataset Dataset: Titanic Dataset — split into 80% train, 20% test before
+training a Logistic Regression survival predictor.
+Real-World Use & Why Speciﬁcally
+Every ML production pipeline — banks, healthcare, e-commerce all validate models
+on a held-out test set before deployment to estimate real-world accuracy.
+Prevents overly optimistic performance claims caused by testing on training data.
+Used speciﬁcally because a model's performance on data it was trained on is not apython
+from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,test_size=0.2,random_state=42,stratify=y
+)
+python
+X_train, X_test, y_train, y_test = train_test_split(X, y,test_size=0.2,strati
+valid indicator of how it will perform on new, unseen data.
+Explanation with Dataset
+1. Take the full Titanic dataset (891 passengers).
+2. Randomly shuffle and split: 712 passengers → training set, 179 → test set (80/20).
+3. Train the model only on the 712 training passengers.
+4. Evaluate ﬁnal accuracy/precision/recall only on the 179 test passengers (data the
+model never saw).
+5. This test-set accuracy is a much more honest estimate of how the model will perform
+on real, future passengers.
+14. Cross-Validation
+Deﬁnition / Introduction Cross-Validation is a resampling technique to more robustly
+evaluate a model by training and testing it on multiple different splits of the data (folds),
+rather than relying on a single train/test split, which gives a more reliable estimate of
+generalization performance.
+Syntax
+Why / When to use
+Use when the dataset is small, and a single train/test split may give an
+unreliable/lucky estimate.
+Use during model selection and hyperparameter tuning to avoid overﬁtting to one
+particular test split.
+Stratiﬁed K-Fold used for classiﬁcation with imbalanced classes.
+Example with Dataset Dataset: Iris Dataset — evaluate KNN classiﬁer robustness using 5-
+fold cross-validation.
+Real-World Use & Why Speciﬁcallypython
+from sklearn.model_selection import cross_val_score, KFold
+kf = KFold(n_splits=5,shuffle=True,random_state=42)
+scores = cross_val_score(model, X, y,cv=kf,scoring='accuracy')
+print(scores.mean(), scores.std())
+python
+scores = cross_val_score(KNeighborsClassifier(n_neighbors=5), X, y,cv=5)
+print(f"Mean accuracy: {scores.mean():.3f} ± {scores.std():.3f}")
+Medical research with limited patient data — cross-validation ensures the model isn't
+just lucky on one split, critical when data collection is expensive/limited.
+Model comparison in industry (choosing between Random Forest vs XGBoost) — CV
+gives a fair, low-variance comparison. Used speciﬁcally because it uses all data for
+both training and validation (across folds), giving a more stable performance
+estimate, especially valuable with limited data.
+Explanation with Dataset
+1. Split the Iris dataset (150 samples) into 5 folds of 30 samples each.
+2. Iteration 1: Train on folds 2-5 (120 samples), test on fold 1 (30 samples) → record
+accuracy.
+3. Iteration 2: Train on folds 1,3,4,5, test on fold 2 → record accuracy.
+4. Repeat until each fold has served as the test set exactly once (5 iterations total).
+5. Final performance = average accuracy across all 5 folds (with standard deviation
+showing consistency).
+6. This gives a more trustworthy estimate than a single 80/20 split, since every data point
+contributes to both training and testing at some point.
+15. Confusion Matrix
+Deﬁnition / Introduction A Confusion Matrix is a table summarizing the performance of a
+classiﬁcation model by showing counts of True Positives (TP), True Negatives (TN), False
+Positives (FP), and False Negatives (FN) — actual vs predicted classes.
+Syntax
+Why / When to use
+Use for any classiﬁcation problem to understand what kind of errors the model
+makes, not just overall accuracy.
+Essential when classes are imbalanced — accuracy alone can be misleading.
+Basis for computing Precision, Recall, F1-Score (topic 16).
+Example with Dataset Dataset: Breast Cancer Dataset — confusion matrix for tumor
+classiﬁcation (Malignant=1, Benign=0).python
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+cm = confusion_matrix(y_test, y_pred)
+ConfusionMatrixDisplay(cm).plot()
+python
+Real-World Use & Why Speciﬁcally
+Medical diagnosis — distinguishing False Negatives (missed cancer cases —
+dangerous) from False Positives (unnecessary further testing — costly but less
+dangerous) is critical; a confusion matrix makes this trade-off visible.
+Spam ﬁlters — False Positives (important email marked spam) vs False Negatives
+(spam reaching inbox) have very different costs. Used speciﬁcally because different
+error types (FP vs FN) carry different real-world costs, and confusion matrix exposes
+this, unlike a single accuracy number.
+Explanation with Dataset
+1. For 100 test patients: model predicts Malignant/Benign; compare with actual
+diagnosis.
+2. TP = 30 (correctly predicted Malignant), TN = 55 (correctly predicted Benign).
+3. FP = 5 (predicted Malignant but actually Benign — "false alarm").
+4. FN = 10 (predicted Benign but actually Malignant — "missed cancer", most dangerous
+error).
+5. Confusion matrix reveals the model is missing 10 real cancer cases (FN) — this is far
+more critical than the 5 false alarms (FP), guiding the team to tune the model to
+reduce FN even at the cost of more FP (e.g., by lowering the classiﬁcation threshold).
+16. Accuracy, Precision, Recall, F1-Score
+Deﬁnition / Introduction These are classiﬁcation metrics derived from the confusion
+matrix:
+Accuracy = (TP+TN) / (TP+TN+FP+FN) — overall correctness.
+Precision = TP / (TP+FP) — of predicted positives, how many are truly positive.
+Recall (Sensitivity) = TP / (TP+FN) — of actual positives, how many were correctly
+identiﬁed.
+F1-Score = 2 × (Precision × Recall) / (Precision + Recall) — harmonic mean, balances
+both.
+Syntaxcm = confusion_matrix(y_test, y_pred)
+# [[TN  FP]
+#  [FN  TP]]
+print(cm)
+python
+Why / When to use
+Accuracy: use when classes are balanced.
+Precision: use when False Positives are costly (e.g., spam ﬁlter blocking important
+email).
+Recall: use when False Negatives are costly (e.g., missing a cancer diagnosis or fraud
+case).
+F1-Score: use when you need a balance between precision and recall, especially on
+imbalanced data.
+Example with Dataset Dataset: Credit Card Fraud Dataset (highly imbalanced: 99.8% non-
+fraud, 0.2% fraud).
+Real-World Use & Why Speciﬁcally
+Fraud detection: Recall is prioritized — missing actual fraud (FN) is far costlier than a
+false alarm (FP).
+Spam detection: Precision is prioritized — wrongly blocking a genuine email (FP) is
+worse than letting one spam through.
+Search engines/recommendation: F1-Score balances relevance (precision) and
+coverage (recall). Each metric is chosen based on the relative cost of FP vs FN in that
+speciﬁc business context — accuracy alone would be misleading (a model predicting
+"not fraud" for everyone would get 99.8% accuracy but 0% recall).
+Explanation with Dataset
+1. On 10,000 fraud-dataset test transactions: 20 are actual fraud.
+2. Model predicts 15 as fraud, of which 12 are truly fraud (TP=12), 3 are false alarms
+(FP=3), and it misses 8 real fraud cases (FN=8).
+3. Precision = 12/15 = 0.80 → 80% of ﬂagged transactions are genuinely fraud.
+4. Recall = 12/20 = 0.60 → only 60% of actual fraud was caught.
+5. F1 = 2×(0.80×0.60)/(0.80+0.60) = 0.69.
+6. Bank decides recall of 60% is too low (missing 40% of fraud) → lowers the
+classiﬁcation threshold to catch more fraud, accepting more false alarms (tradingfrom sklearn.metrics import accuracy_score, precision_score, recall_score, f1_s
+print(classification_report(y_test, y_pred))
+print(accuracy_score(y_test, y_pred), precision_score(y_test, y_pred), recall_s
+python
+print(classification_report(y_test, y_pred,target_names=['Not Fraud','Fraud'])
+precision for recall).
+17. MAE, MSE, RMSE, R²
+Deﬁnition / Introduction These are regression evaluation metrics measuring how far
+predictions are from actual continuous values:
+MAE (Mean Absolute Error) = average of |actual - predicted| — robust to outliers,
+same unit as target.
+MSE (Mean Squared Error) = average of (actual - predicted)² — penalizes large errors
+more heavily.
+RMSE = √MSE — same unit as target, penalizes large errors.
+R² (R-squared) = proportion of variance in target explained by the model (1 = perfect,
+0 = as good as predicting the mean).
+Syntax
+Why / When to use
+MAE: use when you want an easily interpretable "average error" and outliers
+shouldn't be over-penalized.
+MSE/RMSE: use when large errors are especially undesirable (e.g., predicting
+hospital resource needs — big misses are dangerous).
+R²: use to communicate overall model quality to non-technical stakeholders (e.g.,
+"model explains 85% of price variation").
+Example with Dataset Dataset: House Price Prediction — Linear Regression predicting
+price; evaluate error metrics on test set.
+Real-World Use & Why Speciﬁcally
+Real estate pricing tools (e.g., Zillow's Zestimate) — RMSE used since large
+mispricing errors are especially costly to buyers/sellers.python
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+import numpy as np
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+r2 = r2_score(y_test, y_pred)
+python
+print(f"MAE: {mae:.2f}, RMSE: {rmse:.2f}, R2: {r2:.3f}")
+Demand forecasting in supply chain — MAE preferred for interpretability ("average
+forecast off by 50 units").
+Weather forecasting temperature prediction — RMSE penalizes big misses. Metric
+choice depends on whether large errors should be penalized disproportionately
+(RMSE/MSE) or all errors treated equally (MAE), and R² is used for a normalized,
+stakeholder-friendly "goodness of ﬁt" summary.
+Explanation with Dataset
+1. Predict house prices for 5 test houses: actual = [200k, 250k, 300k, 400k, 500k],
+predicted = [210k, 240k, 320k, 380k, 550k].
+2. Errors = [10k, -10k, 20k, -20k, 50k].
+3. MAE = (10+10+20+20+50)/5 = 22k.
+4. MSE = (100+100+400+400+2500)k²/5 = 700k² (in squared units — the large 50k error
+dominates due to squaring).
+5. RMSE = √ 700k² ≈ 26.5k.
+6. R² compares this model's errors to a naive baseline (always predicting the mean
+price); an R² of 0.85 means the model explains 85% of price variability — much better
+than guessing the average.
+18. Overﬁtting vs Underﬁtting
+Deﬁnition / Introduction
+Overﬁtting: model learns the training data (including its noise) too well, performing
+great on training data but poorly on new/unseen data — high variance.
+Underﬁtting: model is too simple to capture underlying patterns, performing poorly
+on both training and test data — high bias.
+Syntax (Diagnosing)
+Why / When to matter
+Every ML project must check for this — a model that looks great in training but fails
+on real users is worse than useless (false conﬁdence).
+Guides decisions on model complexity, regularization, and more training data.
+Example with Dataset Dataset: Polynomial curve-ﬁtting on synthetic data — ﬁtting
+degree-1 (underﬁt), degree-4 (good ﬁt), degree-15 (overﬁt) polynomials to noisy sine-wavepython
+train_score = model.score(X_train, y_train)
+test_score = model.score(X_test, y_test)
+print(f"Train: {train_score:.3f}, Test: {test_score:.3f}")
+# Large gap (train >> test) => Overfitting
+# Both low => Underfitting
+data.
+Real-World Use & Why Speciﬁcally
+Medical diagnosis models — an overﬁt model may memorize quirks of one hospital's
+patient data and fail on patients from a different hospital.
+Stock market prediction models — overﬁtting to historical noise leads to poor real
+trading performance. Recognizing over/underﬁtting is critical anywhere a model
+must generalize to new, real-world data — which is essentially all production ML.
+Explanation with Dataset
+1. Fit a Decision Tree with max_depth=None (unrestricted) on the Titanic dataset →
+achieves 99% training accuracy but only 72% test accuracy → classic overﬁtting
+(memorized noise/individual passengers).
+2. Fit a Decision Tree with max_depth=1 (a single split) → 68% training accuracy AND
+66% test accuracy → underﬁtting (too simple, ignoring useful signal).
+3. Fit with max_depth=5 (balanced) → 85% training, 82% test accuracy → good ﬁt, small
+train-test gap.
+4. Fix: use regularization (max_depth, min_samples_leaf), more training data, cross-
+validation, or ensemble methods to ﬁnd this balance.
+19. Bias vs Variance
+Deﬁnition / Introduction
+Bias: error from overly simplistic assumptions in the model — leads to underﬁtting.
+Variance: error from the model being overly sensitive to small ﬂuctuations in training
+data — leads to overﬁtting. The Bias-Variance Tradeoff describes the balance
+needed: reducing one often increases the other; total error = Bias² + Variance +
+Irreducible error.
+Syntax (Conceptual demonstration)python
+from numpy.polynomial import polynomial as P
+# degree=1 -> underfits (straight line through curved data)
+# degree=15 -> overfits (wiggly curve chasing every noise point)
+python
+# High bias example: Linear Regression on non-linear data -> underfits (high bi
+# High variance example: Deep Decision Tree with no max_depth -> overfits (low 
+from sklearn.model_selection import learning_curve
+train_sizes, train_scores, val_scores = learning_curve(model, X, y,cv=5)
+Why / When to matter
+Fundamental concept guiding model selection and complexity tuning for every ML
+algorithm.
+Helps diagnose why a model is failing and what ﬁx to apply (more data, more features,
+regularization, simpler/complex model).
+Example with Dataset Dataset: California Housing Dataset — comparing a simple Linear
+Regression (high bias) vs unpruned Decision Tree (high variance) vs Random Forest
+(balanced).
+Real-World Use & Why Speciﬁcally
+Model selection in any production system — e.g., choosing Random Forest over a
+single Decision Tree speciﬁcally to reduce variance while keeping bias low.
+Deep learning architecture design — balancing model capacity vs regularization
+(dropout, weight decay) is a direct application of this tradeoff. This concept explains
+why ensemble methods (Random Forest, Gradient Boosting) tend to outperform
+single models — they explicitly manage the bias-variance tradeoff (bagging reduces
+variance, boosting reduces bias).
+Explanation with Dataset
+1. On California Housing data, a Linear Regression model consistently underestimates
+prices in high-value coastal areas (systematic error = high bias) but gives similar
+predictions regardless of which subset of data it's trained on (low variance).
+2. An unpruned Decision Tree ﬁts training data almost perfectly (low bias) but
+predictions change drastically if trained on a slightly different subset of houses (high
+variance) — unstable.
+3. Random Forest averages hundreds of such variable trees → cancels out variance
+while keeping the low bias of trees → best of both worlds, seen in a smaller train-test
+performance gap.
+20. Regularization
+Deﬁnition / Introduction Regularization is a technique to prevent overﬁtting by adding a
+penalty term to the model's loss function that discourages overly complex models (large
+coefficients).
+L1 (Lasso): adds λ Σ|w| — can shrink coefficients to exactly zero (feature selection).python
+# Linear Regression: consistent but systematically wrong on non-linear price pa
+# Unpruned Tree: perfectly fits training data, wildly different predictions wit
+# Random Forest: averages many trees, reducing variance while keeping low bias
+L2 (Ridge): adds λ Σw² — shrinks coefficients smoothly toward zero but rarely to
+exactly zero.
+Elastic Net: combination of L1 and L2.
+Syntax
+Why / When to use
+Use when a model (especially linear models) is overﬁtting (large coefficients ﬁtting
+noise).
+Use Lasso when you suspect many features are irrelevant and want automatic feature
+selection.
+Use Ridge when all features are believed to be somewhat relevant but need shrinkage
+(handles multicollinearity well).
+Example with Dataset Dataset: House Price Dataset with 50+ engineered features (many
+correlated, e.g., area, rooms, area_per_room) — apply Ridge/Lasso to control overﬁtting.
+Real-World Use & Why Speciﬁcally
+Genomics (thousands of gene features, few samples) — Lasso automatically selects
+the most relevant genes, zeroing out the rest.
+Finance risk models — Ridge regression used to handle highly correlated economic
+indicators without unstable coefficients.
+Any high-dimensional regression problem where the number of features
+approaches/exceeds the number of samples. Regularization is chosen speciﬁcally to
+control model complexity without manually removing features, letting the penalty
+term do automatic shrinkage/selection.
+Explanation with Dataset
+1. Fit plain Linear Regression on house data with 50 correlated engineered features →
+coefficients become huge and unstable (e.g., area coefficient = +5000,python
+from sklearn.linear_model import Ridge, Lasso, ElasticNet
+ridge = Ridge(alpha=1.0).fit(X_train, y_train)# L2
+lasso = Lasso(alpha=0.1).fit(X_train, y_train)# L1
+elastic = ElasticNet(alpha=0.1,l1_ratio=0.5).fit(X_train, y_train)
+python
+from sklearn.linear_model import Lasso
+model = Lasso(alpha=0.5).fit(X_train, y_train)
+print(model.coef_)# many coefficients driven to exactly 0
+area_per_room = -4800, nearly cancelling — sign of overﬁtting to correlated noise).
+2. Apply Ridge (alpha=1.0): coefficients shrink toward zero smoothly, model becomes
+stable, test RMSE improves.
+3. Apply Lasso (alpha=0.5): many redundant coefficients (like area_per_room) shrink
+to exactly 0, effectively performing feature selection while improving generalization.
+4. The alpha (regularization strength) is tuned via cross-validation: too high →
+underﬁtting; too low → little regularization effect.
+21. Feature Engineering
+Deﬁnition / Introduction Feature Engineering is the process of creating, transforming, or
+combining raw data into new features that better represent the underlying problem to the
+model, often the single biggest lever for improving model performance.
+Syntax (Common techniques)
+Why / When to use
+Always used in real-world ML — raw data is rarely in the ideal form for a model.
+Use domain knowledge to create features that expose patterns the raw data hides (e.g.,
+bmi = weight/height² in medical data).
+Especially critical for linear models (which can't learn feature interactions
+automatically) vs tree models (which handle some interactions natively).
+Example with Dataset Dataset: E-commerce Transactions Dataset — raw columns:
+purchase_timestamp, user_id, amount. Engineer: day_of_week, avg_order_value_per_user,
+days_since_last_purchase, is_first_purchase.python
+# Extracting date features
+df['year'] = df['date'].dt.year
+df['month'] = df['date'].dt.month
+df['is_weekend'] = df['date'].dt.dayofweek >= 5
+# Encoding categorical variables
+df = pd.get_dummies(df,columns=['city']) # one-hot encoding
+df['city_encoded'] = df['city'].map(target_mean_map)# target encoding
+# Scaling
+from sklearn.preprocessing import StandardScaler
+X_scaled = StandardScaler().fit_transform(X)
+# Creating interaction/ratio features
+df['price_per_sqft'] = df['price'] / df['area']
+Real-World Use & Why Speciﬁcally
+Churn prediction models — raw login timestamps are useless alone; engineered
+features like days_since_last_login or login_frequency_last_30_days are what
+actually drive predictive power.
+Credit scoring — debt_to_income_ratio (engineered) is far more predictive than raw
+debt and income separately.
+Fraud detection — transaction_amount_vs_user_average ﬂags anomalies raw amount
+alone wouldn't reveal. Feature engineering is chosen/emphasized because in practice,
+it drives more performance improvement than algorithm choice — a well-
+engineered feature set with a simple model often beats a complex model with raw
+features.
+Explanation with Dataset
+1. Raw e-commerce data has purchase_timestamp and amount — a raw timestamp is not
+directly useful to a model.
+2. Engineer day_of_week (captures weekday/weekend shopping patterns) and
+days_since_last_purchase (captures customer engagement recency, a strong churn
+predictor).
+3. Create avg_order_value_per_user by grouping transactions by user_id — reveals
+spending behavior patterns.
+4. Feeding these engineered features into even a simple Logistic Regression churn
+model dramatically improves recall on churners compared to using raw columns
+alone.
+22. Feature Selection
+Deﬁnition / Introduction Feature Selection is the process of choosing the most relevant
+subset of features for model training, removing redundant/irrelevant ones — improves
+model performance, reduces overﬁtting, and speeds up training.
+Syntaxpython
+df['days_since_last_purchase'] = (df['purchase_timestamp'] - df.groupby('user_i
+python
+Why / When to use
+Use when dataset has many features, some irrelevant or redundant (noise) —
+improves generalization.
+Use to make models faster and more interpretable.
+Especially important when features >> samples (e.g., genomics, text data) to avoid
+overﬁtting.
+Example with Dataset Dataset: Gene Expression Cancer Dataset (20,000+ gene features,
+only a few hundred patient samples) — select top 50 most predictive genes.
+Real-World Use & Why Speciﬁcally
+Genomics/bioinformatics — thousands of gene features but few patients; feature
+selection is essential to avoid the curse of dimensionality.
+Text classiﬁcation — selecting the most informative words/n-grams out of a huge
+vocabulary.
+Sensor/IoT data — selecting the few sensors that actually matter out of hundreds,
+reducing hardware/compute cost in deployment. Chosen speciﬁcally to combat the
+curse of dimensionality (too many features relative to samples causes overﬁtting)
+and to improve model speed/interpretability without sacriﬁcing much accuracy.
+Explanation with Dataset
+1. Gene expression dataset: 20,000 gene features, 300 patient samples (cancer vs
+healthy).from sklearn.feature_selection import SelectKBest, f_classif, RFE
+from sklearn.ensemble import RandomForestClassifier
+# Filter method
+selector = SelectKBest(score_func=f_classif,k=10).fit(X_train, y_train)
+X_selected = selector.transform(X_train)
+# Wrapper method (Recursive Feature Elimination)
+rfe = RFE(RandomForestClassifier(),n_features_to_select=10).fit(X_train, y_tra
+# Embedded method - feature importance
+rf = RandomForestClassifier().fit(X_train, y_train)
+important_features = X_train.columns[rf.feature_importances_ > 0.01]
+python
+selector = SelectKBest(f_classif,k=50).fit(X_train, y_train)
+selected_genes = X_train.columns[selector.get_support()]
+2. Using SelectKBest with ANOVA F-test, rank each gene by how well it statistically
+separates cancer vs healthy patients.
+3. Select top 50 genes with highest F-scores — discard the remaining 19,950 (likely noise
+given so few samples).
+4. Train a classiﬁer (e.g., SVM) on these 50 genes → dramatically less overﬁtting
+compared to using all 20,000, and results are more interpretable to biologists (50
+candidate genes to research further vs 20,000).
+23. Hyperparameter Tuning
+Deﬁnition / Introduction Hyperparameter Tuning is the process of ﬁnding the optimal
+conﬁguration values for a model (e.g., max_depth, learning_rate, n_estimators) that are
+set before training (unlike model parameters, which are learned during training).
+Syntax
+Why / When to use
+Use after selecting an algorithm, to squeeze out maximum performance by ﬁnding
+the best settings.
+GridSearchCV: exhaustive, good for small parameter spaces.
+RandomizedSearchCV / Bayesian Optimization (Optuna): for large search spaces,
+much faster than grid search.
+Example with Dataset Dataset: Credit Card Fraud Dataset — tune XGBoost's max_depth,
+learning_rate, n_estimators to maximize F1-score on fraud detection.
+Real-World Use & Why Speciﬁcallypython
+from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+param_grid = {'n_estimators':[100,200,300],'max_depth':[3,5,7,None]}
+grid = GridSearchCV(RandomForestClassifier(), param_grid,cv=5,scoring='f1')
+grid.fit(X_train, y_train)
+print(grid.best_params_, grid.best_score_)
+# For large search spaces:
+random_search = RandomizedSearchCV(RandomForestClassifier(), param_grid,n_iter
+python
+param_grid = {'max_depth':[3,5,7],'learning_rate':[0.01,0.1,0.3],'n_estimator
+grid = GridSearchCV(xgb.XGBClassifier(), param_grid,cv=5,scoring='f1').fit(X_
+Any production ML system — the difference between default and tuned
+hyperparameters can be a 5-15% performance gain, which matters greatly at scale
+(e.g., fraud detection saving millions).
+Kaggle competitions — top solutions almost always involve extensive, careful
+hyperparameter tuning (often via Bayesian optimization/Optuna). Hyperparameter
+tuning is essential because default settings are rarely optimal for a speciﬁc dataset's
+size, noise level, and feature distribution — tuning adapts the algorithm to the speciﬁc
+problem.
+Explanation with Dataset
+1. Default XGBoost on fraud data gives F1 = 0.62.
+2. Run GridSearchCV over max_depth ∈  {3,5,7}, learning_rate ∈  {0.01,0.1,0.3},
+n_estimators ∈  {100,300} = 18 combinations, each evaluated with 5-fold CV (90 total
+model ﬁts).
+3. Best combination found: max_depth=5, learning_rate=0.1, n_estimators=300 → F1 =
+0.81 on validation.
+4. This signiﬁcant jump (0.62→0.81) shows why tuning matters — deploying the tuned
+model catches substantially more fraud with fewer false alarms than the default
+conﬁguration.
+24. Imbalanced Dataset / SMOTE
+Deﬁnition / Introduction An Imbalanced Dataset is one where classes are not represented
+equally (e.g., 99% "not fraud" vs 1% "fraud"), causing models to become biased toward the
+majority class. SMOTE (Synthetic Minority Oversampling Technique) addresses this by
+generating synthetic samples of the minority class (rather than simply duplicating them)
+to balance the dataset.
+Syntax
+Why / When to use
+Use whenever the minority class is the class of interest (fraud, disease, defect) and
+standard training would ignore it in favor of majority-class accuracy.
+Never apply SMOTE to the test set — only to training data, to keep evaluation
+realistic.python
+from imblearn.over_sampling import SMOTE
+from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(X, y,test_size=0.2,strati
+smote = SMOTE(random_state=42)
+X_train_bal, y_train_bal = smote.fit_resample(X_train, y_train)# apply SMOTE 
+Alternatives: class weighting (class_weight='balanced'), undersampling majority
+class, or a combination.
+Example with Dataset Dataset: Credit Card Fraud Dataset — 284,807 transactions, only
+492 (0.17%) are fraud.
+Real-World Use & Why Speciﬁcally
+Fraud detection — fraud is inherently rare; without SMOTE/class-weighting, a model
+can achieve 99.8% accuracy by simply predicting "not fraud" always, which is useless
+in practice.
+Rare disease diagnosis — positive cases are a small fraction of patients; SMOTE helps
+the model actually learn to detect them.
+Manufacturing defect detection — defective items are rare compared to normal
+items. SMOTE is chosen (over simple duplication) because it creates new, plausible
+synthetic examples by interpolating between existing minority-class points, giving
+the model more diverse minority examples to learn from rather than exact copies
+(which can cause overﬁtting to speciﬁc points).
+Explanation with Dataset
+1. Fraud dataset training set: 227,000 non-fraud vs 390 fraud transactions — extremely
+imbalanced.
+2. A model trained directly on this would learn to almost always predict "non-fraud"
+(high accuracy, near-zero recall for fraud).
+3. Apply SMOTE: for each fraud transaction, ﬁnd its k-nearest fraud neighbors in feature
+space, and generate new synthetic fraud points by interpolating between them
+(new_point = point + λ*(neighbor - point), λ ∈ [0,1]).
+4. After SMOTE, training set has ~227,000 fraud and ~227,000 non-fraud examples
+(balanced).
+5. Model trained on this balanced set achieves much higher recall on the real
+(untouched) test set — correctly catching more actual fraud cases, at a modest cost to
+precision (more false alarms), which is usually an acceptable trade-off in fraud
+detection.
+25. Data Leakage
+Deﬁnition / Introduction Data Leakage occurs when information from outside the
+training dataset (typically from the future, or from the test set) is inadvertently used topython
+print(y_train.value_counts())# e.g., 227000 non-fraud, 390 fraud
+X_res, y_res = SMOTE().fit_resample(X_train, y_train)
+print(y_res.value_counts()) # now balanced ~227000 / ~227000
+train the model, causing it to perform unrealistically well during development but fail in
+real-world deployment.
+Syntax (Common leakage mistakes & ﬁxes)
+Why / When to matter
+Watch for leakage whenever preprocessing (scaling, imputation, feature selection,
+target encoding) is done before splitting data.
+Watch for temporal leakage: using future information to predict the past (e.g., using
+account_closed_date to predict churn).
+Watch for target leakage: a feature that is essentially a proxy for the target (e.g., using
+total_amount_refunded to predict is_fraud, when refunds only happen after fraud is
+conﬁrmed).
+Example with Dataset Dataset: Loan Default Prediction Dataset — includes column
+payment_status_last_month which is only known after the loan outcome is determined;
+including it directly leaks the answer.
+Real-World Use & Why Speciﬁcally
+Healthcare models — accidentally including a treatment_given feature (only
+recorded after diagnosis) inﬂates model performance in testing but fails when
+deployed for actual pre-diagnosis prediction.
+Credit risk models — including post-default account status ﬁelds leads to models that
+look 99% accurate in backtesting but fail completely on new loan applicants (since
+that information isn't available at prediction time).python
+# WRONG: scaling before train/test split (test data influences the scaler)
+scaler = StandardScaler().fit(X) # leakage!
+X_scaled = scaler.transform(X)
+X_train, X_test = train_test_split(X_scaled, ...)
+# CORRECT: fit scaler ONLY on training data
+X_train, X_test, y_train, y_test = train_test_split(X, y)
+scaler = StandardScaler().fit(X_train) # fit only on train
+X_train_scaled = scaler.transform(X_train)
+X_test_scaled = scaler.transform(X_test) # transform (not fit) test
+python
+# Leaky feature: drop columns only known after the target event occurs
+X = loan_df.drop(columns=['default','payment_status_last_month','collections_
+y = loan_df['default']
+Time-series stock prediction — accidentally using future stock prices (or data only
+available after market close) to predict same-day movement. Understanding and
+preventing data leakage is critical because it is one of the most common causes of
+models that work in development but fail in production — a silent, dangerous bug
+that produces overly optimistic (fake) metrics.
+Explanation with Dataset
+1. Loan default dataset accidentally includes collections_status — a ﬁeld that is only
+populated after a loan has already defaulted and gone to collections.
+2. Training a model with this feature achieves 98% test accuracy — looks fantastic.
+3. In reality, collections_status is essentially a proxy for the target itself (default), so
+the model isn't learning genuine predictive patterns — it's "cheating."
+4. When deployed on brand-new loan applications (where collections_status doesn't
+exist yet, since the loan hasn't defaulted), the model cannot function or defaults to
+poor guesses — a catastrophic failure discovered only in production.
+5. Fix: audit every feature's availability timeline — only include features that would
+realistically be known at prediction time, and always ﬁt preprocessing steps (scalers,
+encoders, feature selectors) only on training folds, never on the full dataset before
+splitting.
+Quick Reference Summary Table
+Category Topics
+Regression Algorithms Linear Regression, Gradient Boosting, XGBoost
+Classiﬁcation AlgorithmsLogistic Regression, KNN, Decision Tree, Random Forest, SVM,
+Naive Bayes
+Clustering (Unsupervised)K-Means, DBSCAN
+Dimensionality ReductionPCA
+Model Validation Train/Test Split, Cross-Validation
+Classiﬁcation Metrics Confusion Matrix, Accuracy/Precision/Recall/F1
+Regression Metrics MAE, MSE, RMSE, R²
+Model Behavior ConceptsOverﬁtting vs Underﬁtting, Bias vs Variance
+Model Improvement
+TechniquesRegularization, Feature Engineering, Feature Selection,
+Hyperparameter Tuning
+Data Quality Issues Imbalanced Dataset/SMOTE, Data Leakage
+End of Notes
