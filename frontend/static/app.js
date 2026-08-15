@@ -1,5 +1,5 @@
 // API Base URL
-const API_BASE = '/api/query';
+const API_BASE = '/api';
 
 // DOM Elements
 const buildBtn = document.getElementById('build-btn');
